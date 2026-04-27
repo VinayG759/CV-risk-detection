@@ -13,7 +13,7 @@ from tensorflow.keras.optimizers import Adam
 
 IMG_SIZE = 224
 BATCH_SIZE = 32
-EPOCHS = 15
+EPOCHS = 20
 DATASET_DIR = "dataset"
 CLASS_NAMES = ["defective", "normal"]
 
@@ -45,9 +45,11 @@ print(f"Class weights: {class_weight}")
 
 # ---------- Data augmentation ----------
 aug = ImageDataGenerator(
-    rotation_range=15,
+    rotation_range=20,
     horizontal_flip=True,
-    zoom_range=0.1,
+    zoom_range=0.15,
+    width_shift_range=0.1,
+    height_shift_range=0.1,
 )
 train_gen = aug.flow(X_train, y_train, batch_size=BATCH_SIZE)
 val_gen = ImageDataGenerator().flow(X_val, y_val, batch_size=BATCH_SIZE)
@@ -59,6 +61,8 @@ base.trainable = False
 inputs = Input(shape=(IMG_SIZE, IMG_SIZE, 3))
 x = base(inputs, training=False)
 x = GlobalAveragePooling2D()(x)
+x = Dense(256, activation="relu")(x)
+x = Dropout(0.4)(x)
 x = Dense(128, activation="relu")(x)
 x = Dropout(0.3)(x)
 outputs = Dense(2, activation="softmax")(x)
